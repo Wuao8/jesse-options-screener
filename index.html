@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JESSE Options Screener</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #000;
+    color: #e8edf5;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 35px 15px 25px;
+    text-align: left;
+}
+
+.portrait {
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #A78BFA;
+}
+
+.header-text h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: 6px;
+    font-weight: 500;
+}
+
+.subtitle {
+    color: #A78BFA;
+    font-size: 15px;
+    margin-top: 7px;
+    letter-spacing: 2px;
+}
+
+.disclaimer {
+    color: #8993a3;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 9px;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 15px;
+}
+
+.status {
+    text-align: center;
+    color: #8993a3;
+    font-size: 12px;
+    margin: 8px 0 22px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #09090d;
+    border: 1px solid #302747;
+    border-radius: 12px;
+}
+
+.filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #8993a3;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+select, input {
+    background: #15151c;
+    color: #e8edf5;
+    border: 1px solid #51416f;
+    border-radius: 6px;
+    padding: 9px;
+    font-size: 13px;
+}
+
+button {
+    background: #A78BFA;
+    color: #000;
+    border: 0;
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-weight: bold;
+    cursor: pointer;
+    align-self: end;
+}
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin: 18px 0;
+    color: #8993a3;
+    font-size: 12px;
+}
+
+.summary strong {
+    color: #A78BFA;
+    font-size: 17px;
+    display: block;
+    margin-top: 5px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid #302747;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th {
+    background: #15121e;
+    color: #A78BFA;
+    padding: 14px 10px;
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+td {
+    padding: 12px 10px;
+    border-top: 1px solid #202027;
+    text-align: right;
+    white-space: nowrap;
+}
+
+th:first-child, td:first-child,
+th:nth-child(2), td:nth-child(2) {
+    text-align: left;
+}
+
+tr:hover {
+    background: #111019;
+}
+
+.call { color: #65d6a2; }
+.put { color: #ff8585; }
+.iv { color: #c4a8ff; font-weight: bold; }
+.ratio { color: #A78BFA; font-weight: bold; }
+
+.scroll-hint {
+    display: none;
+    color: #8993a3;
+    text-align: center;
+    font-size: 11px;
+    padding: 12px;
+}
+
+#error {
+    color: #ff8585;
+    text-align: center;
+    padding: 25px;
+}
+
+@media (max-width: 560px) {
+    header {
+        gap: 15px;
+        padding-top: 28px;
+    }
+
+    .portrait {
+        width: 78px;
+        height: 78px;
+    }
+
+    .header-text h1 {
+        font-size: 25px;
+        letter-spacing: 4px;
+    }
+
+    .subtitle { font-size: 12px; }
+    .disclaimer { font-size: 11px; }
+
+    .filters {
+        justify-content: stretch;
+    }
+
+    .filter {
+        flex: 1 1 42%;
+    }
+
+    .filter select { width: 100%; }
+
+    .scroll-hint { display: block; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img class="portrait" src="jessepic.png" alt="Jesse Livermore">
+    <div class="header-text">
+        <h1>JESSE</h1>
+        <div class="subtitle">Options Screener</div>
+        <div class="disclaimer">
+            Movimento insolito sulle opzioni<br>
+            Nessun consiglio finanziario
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="status" id="updated">Caricamento dati...</div>
+
+    <div class="filters">
+
+        <div class="filter">
+            VOLUME MINIMO
+            <select id="minVolume">
+                <option value="0">Tutti</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="500">500</option>
+                <option value="1000">1.000</option>
+            </select>
+        </div>
+
+        <div class="filter">
+            SPREAD MASSIMO
+            <select id="maxSpread">
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="30" selected>30%</option>
+                <option value="50">50%</option>
+                <option value="999">Nessun limite</option>
+            </select>
+        </div>
+
+        <div class="filter">
+            TIPO
+            <select id="type">
+                <option value="all">Call + Put</option>
+                <option value="call">Solo Call</option>
+                <option value="put">Solo Put</option>
+            </select>
+        </div>
+
+        <div class="filter">
+            RISULTATI
+            <select id="limit">
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+            </select>
+        </div>
+
+        <button onclick="render()">APPLICA</button>
+    </div>
+
+    <div class="summary">
+        <div>CONTRATTI ANALIZZATI<strong id="total">—</strong></div>
+        <div>CON IV DISPONIBILE<strong id="withIv">—</strong></div>
+        <div>RISULTATI FILTRATI<strong id="shown">—</strong></div>
+    </div>
+
+    <div id="error"></div>
+
+    <div class="scroll-hint">
+        ← SCORRI A DESTRA PER VEDERE TUTTI I DATI →
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>UNDERLYING</th>
+                    <th>TIPO</th>
+                    <th>STRIKE</th>
+                    <th>SCADENZA</th>
+                    <th>IV</th>
+                    <th>VOLUME</th>
+                    <th>OPEN INT.</th>
+                    <th>VOL / OI</th>
+                    <th>SPREAD</th>
+                    <th>ULTIMO PREZZO</th>
+                </tr>
+            </thead>
+            <tbody id="results"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let allOptions = [];
+
+async function loadData() {
+    try {
+        const response = await fetch("options.json?t=" + Date.now());
+
+        if (!response.ok) {
+            throw new Error("Impossibile trovare options.json");
+        }
+
+        const data = await response.json();
+
+        allOptions = data.ranking || [];
+
+        document.getElementById("total").textContent =
+            Number(data.contracts_scanned || 0).toLocaleString("it-IT");
+
+        document.getElementById("withIv").textContent =
+            Number(data.options_with_iv || 0).toLocaleString("it-IT");
+
+        document.getElementById("updated").textContent =
+            "Ultimo aggiornamento: " +
+            (data.generated_at || "non disponibile") +
+            " · Fonte: " + (data.source || "Alpaca");
+
+        render();
+
+    } catch (error) {
+        document.getElementById("error").textContent =
+            "Errore nel caricamento dei dati: " + error.message;
+        document.getElementById("updated").textContent =
+            "Dati non disponibili";
+    }
+}
+
+function render() {
+    const minVolume = Number(document.getElementById("minVolume").value);
+    const maxSpread = Number(document.getElementById("maxSpread").value);
+    const type = document.getElementById("type").value;
+    const limit = Number(document.getElementById("limit").value);
+
+    let filtered = allOptions.filter(o => {
+        const volume = Number(o.volume || 0);
+        const spread = Number(o.spread_percent);
+
+        if (volume < minVolume) return false;
+
+        if (Number.isFinite(spread) && spread > maxSpread) return false;
+
+        if (!Number.isFinite(spread) && maxSpread < 999) return false;
+
+        if (type !== "all" && String(o.type).toLowerCase() !== type) {
+            return false;
+        }
+
+        return true;
+    });
+
+    // Priorità all'attività rispetto alla sola volatilità implicita.
+    filtered.sort((a, b) => {
+        const ratioA = a.open_interest > 0
+            ? (a.volume || 0) / a.open_interest : 0;
+        const ratioB = b.open_interest > 0
+            ? (b.volume || 0) / b.open_interest : 0;
+
+        if (ratioA !== ratioB) return ratioB - ratioA;
+
+        return (b.volume || 0) - (a.volume || 0);
+    });
+
+    const displayed = filtered.slice(0, limit);
+
+    document.getElementById("shown").textContent =
+        displayed.length.toLocaleString("it-IT");
+
+    const tbody = document.getElementById("results");
+    tbody.innerHTML = "";
+
+    displayed.forEach(o => {
+        const ratio = o.open_interest > 0
+            ? (o.volume / o.open_interest).toFixed(2)
+            : "—";
+
+        const optionType = String(o.type || "").toLowerCase();
+        const typeClass = optionType === "call" ? "call" : "put";
+
+        const tr = document.createElement("tr");
+
+        const values = [
+            o.underlying || "—",
+            optionType.toUpperCase(),
+            o.strike ?? "—",
+            o.expiration || "—",
+            o.iv_percent != null ? Number(o.iv_percent).toFixed(1) + "%" : "—",
+            Number(o.volume || 0).toLocaleString("it-IT"),
+            o.open_interest ?? "—",
+            ratio,
+            o.spread_percent != null
+                ? Number(o.spread_percent).toFixed(1) + "%"
+                : "—",
+            o.last_price != null
+                ? Number(o.last_price).toFixed(2)
+                : "—"
+        ];
+
+        values.forEach((value, index) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+
+            if (index === 1) td.className = typeClass;
+            if (index === 4) td.className = "iv";
+            if (index === 7) td.className = "ratio";
+
+            tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+    });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
