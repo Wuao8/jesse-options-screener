@@ -10,7 +10,7 @@ API_SECRET = os.environ["ALPACA_API_SECRET"]
 
 params = urllib.parse.urlencode({
     "feed": "indicative",
-    "limit": 5
+    "limit": 1000
 })
 
 url = (
@@ -37,10 +37,11 @@ try:
     print("CONNESSIONE ALPACA: OK")
     print("Contratti ricevuti:", len(snapshots))
 
-    for symbol, info in snapshots.items():
-        print("\nContratto:", symbol)
-        print("CAMPI DISPONIBILI:", list(info.keys()))
-        print("DATI COMPLETI:", json.dumps(info, indent=2))
+    for symbol, info in list(snapshots.items())[:15]:
+        print("\n", symbol)
+        print("IV:", info.get("impliedVolatility"))
+        print("Greeks:", info.get("greeks"))
+        print("Open Interest:", info.get("openInterest"))
 
 except urllib.error.HTTPError as error:
     print("Errore HTTP:", error.code)
