@@ -39,9 +39,8 @@ try:
 
     for symbol, info in snapshots.items():
         print("\nContratto:", symbol)
-        print("IV:", info.get("impliedVolatility"))
-        print("Greeks:", info.get("greeks"))
-        print("Ultimo trade:", info.get("latestTrade"))
+        print("CAMPI DISPONIBILI:", list(info.keys()))
+        print("DATI COMPLETI:", json.dumps(info, indent=2))
 
 except urllib.error.HTTPError as error:
     print("Errore HTTP:", error.code)
